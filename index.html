@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Клубок — Калькулятор пряжи для вязания</title>
+<meta name="description" content="Интерактивный калькулятор пряжи: толщина по метражу, подбор крючка, расчёт пряжи на изделие и простые формы." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='13' fill='%23b85574'/><path d='M5 16 Q16 4 27 16 M5 16 Q16 28 27 16 M10 7 Q22 16 10 25 M22 7 Q10 16 22 25' stroke='%23fff' stroke-width='1.4' fill='none' opacity='.7'/></svg>">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="container topbar-inner">
+    <a href="#" class="brand" aria-label="Клубок — Калькулятор пряжи">
+      <svg class="brand-mark" viewBox="0 0 40 40" width="36" height="36" aria-hidden="true">
+        <circle cx="20" cy="20" r="16" fill="currentColor"/>
+        <g stroke="rgba(255,255,255,.55)" stroke-width="1.4" fill="none" stroke-linecap="round">
+          <path d="M6 20 Q20 4 34 20"/>
+          <path d="M6 20 Q20 36 34 20"/>
+          <path d="M12 8 Q28 20 12 32"/>
+          <path d="M28 8 Q12 20 28 32"/>
+        </g>
+      </svg>
+      <span class="brand-text">
+        <strong>Клубок</strong>
+        <small>калькулятор пряжи</small>
+      </span>
+    </a>
+
+    <button id="theme-toggle" class="theme-toggle" data-testid="button-theme-toggle" aria-label="Переключить тему">
+      <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></g></svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z" fill="currentColor"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="container main">
+  <section class="hero">
+    <h1>Калькулятор пряжи</h1>
+    <p class="lead">Определите толщину пряжи по мотку, подберите крючок и рассчитайте сколько нужно граммов и мотков на изделие. Удобные пресеты, простые формы и подсказки.</p>
+  </section>
+
+  <nav class="tabs" role="tablist" aria-label="Разделы калькулятора">
+    <button class="tab is-active" role="tab" aria-selected="true" data-tab="thickness" data-testid="tab-thickness">Толщина пряжи</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="hook" data-testid="tab-hook">Крючок и спицы</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="garment" data-testid="tab-garment">Расчёт изделия</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="shapes" data-testid="tab-shapes">Простые формы</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="compare" data-testid="tab-compare">Сравнить пряжи</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="convert" data-testid="tab-convert">Конвертер</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="help" data-testid="tab-help">Формулы и советы</button>
+  </nav>
+
+  <!-- TAB: Толщина пряжи -->
+  <section class="panel is-active" id="panel-thickness" role="tabpanel">
+    <div class="grid grid-2">
+      <div class="card card-form">
+        <header class="card-head">
+          <h2>Толщина по метражу мотка</h2>
+          <p>Введите длину и вес мотка — получите м/100 г, категорию и WPI.</p>
+        </header>
+        <div class="form">
+          <label class="field">
+            <span>Длина нити в мотке, м</span>
+            <input type="number" id="th-length" data-testid="input-thickness-length" placeholder="например, 240" min="0" step="any" />
+          </label>
+          <label class="field">
+            <span>Вес мотка, г</span>
+            <input type="number" id="th-weight" data-testid="input-thickness-weight" placeholder="например, 100" min="0" step="any" />
+          </label>
+          <button class="btn primary" id="th-calc" data-testid="button-thickness-calc">Рассчитать</button>
+          <button class="btn ghost" id="th-reset" data-testid="button-thickness-reset" type="button">Очистить</button>
+        </div>
+      </div>
+
+      <div class="card card-result" id="th-result" aria-live="polite">
+        <div class="empty">
+          <svg viewBox="0 0 64 64" width="56" height="56" aria-hidden="true"><circle cx="32" cy="32" r="24" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".35"/><path d="M14 32q18-22 36 0M14 32q18 22 36 0" stroke="currentColor" stroke-width="1.5" fill="none" opacity=".35"/></svg>
+          <p>Введите параметры мотка, чтобы увидеть категорию пряжи.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card card-table">
+      <h3>Шкала категорий пряжи</h3>
+      <p class="muted">Ориентируемся на стандарт CYC и привычные значения м/100 г. Финальная плотность всегда зависит от образца.</p>
+      <div class="table-wrap">
+        <table class="table" id="th-scale-table">
+          <thead>
+            <tr><th>Категория</th><th>м/100 г</th><th>Тип</th><th>Крючок, мм</th><th>Спицы, мм</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB: Крючок и спицы -->
+  <section class="panel" id="panel-hook" role="tabpanel">
+    <div class="grid grid-2">
+      <div class="card card-form">
+        <header class="card-head">
+          <h2>Подбор крючка и спиц</h2>
+          <p>По метражу мотка или по категории пряжи — получите рекомендованные размеры.</p>
+        </header>
+        <div class="form">
+          <label class="field">
+            <span>Способ подбора</span>
+            <select id="hk-mode" data-testid="select-hook-mode">
+              <option value="meters">По метражу мотка</option>
+              <option value="category">По категории пряжи</option>
+            </select>
+          </label>
+
+          <div id="hk-meters-fields">
+            <label class="field">
+              <span>Длина нити, м</span>
+              <input type="number" id="hk-length" data-testid="input-hook-length" placeholder="240" min="0" step="any" />
+            </label>
+            <label class="field">
+              <span>Вес мотка, г</span>
+              <input type="number" id="hk-weight" data-testid="input-hook-weight" placeholder="100" min="0" step="any" />
+            </label>
+          </div>
+
+          <div id="hk-cat-fields" hidden>
+            <label class="field">
+              <span>Категория</span>
+              <select id="hk-category" data-testid="select-hook-category"></select>
+            </label>
+          </div>
+
+          <label class="field">
+            <span>Назначение</span>
+            <select id="hk-purpose" data-testid="select-hook-purpose">
+              <option value="balanced">Сбалансированное полотно</option>
+              <option value="dense">Плотное (амигуруми, сумки)</option>
+              <option value="airy">Воздушное (шали, ажур)</option>
+            </select>
+          </label>
+
+          <button class="btn primary" id="hk-calc" data-testid="button-hook-calc">Подобрать</button>
+        </div>
+      </div>
+
+      <div class="card card-result" id="hk-result" aria-live="polite">
+        <div class="empty">
+          <svg viewBox="0 0 64 64" width="56" height="56" aria-hidden="true"><path d="M22 6v34a10 10 0 1 0 10 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".5"/></svg>
+          <p>Введите параметры пряжи — подберём подходящий крючок и спицы.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB: Расчёт изделия -->
+  <section class="panel" id="panel-garment" role="tabpanel">
+    <div class="grid grid-2">
+      <div class="card card-form">
+        <header class="card-head">
+          <h2>Расчёт пряжи на изделие</h2>
+          <p>Пресеты и точный расчёт по плотности образца.</p>
+        </header>
+        <div class="form">
+          <label class="field">
+            <span>Тип изделия</span>
+            <select id="gm-type" data-testid="select-garment-type"></select>
+          </label>
+
+          <div class="row-2">
+            <label class="field">
+              <span>Размер / охват</span>
+              <select id="gm-size" data-testid="select-garment-size"></select>
+            </label>
+            <label class="field">
+              <span>Длина изделия, см</span>
+              <input type="number" id="gm-len" data-testid="input-garment-length" min="0" step="any" />
+            </label>
+          </div>
+
+          <fieldset class="subgroup">
+            <legend>Плотность вязания (по образцу 10×10 см)</legend>
+            <div class="row-2">
+              <label class="field">
+                <span>Петель по горизонтали</span>
+                <input type="number" id="gm-st" data-testid="input-garment-stitches" placeholder="22" min="0" step="any" />
+              </label>
+              <label class="field">
+                <span>Рядов по вертикали</span>
+                <input type="number" id="gm-rows" data-testid="input-garment-rows" placeholder="28" min="0" step="any" />
+              </label>
+            </div>
+            <label class="field">
+              <span>Расход нити на образец 10×10 см, м (по желанию)</span>
+              <input type="number" id="gm-sample-m" data-testid="input-garment-sample-meters" placeholder="например, 18" min="0" step="any" />
+              <small class="hint">Если оставить пустым — оценка по среднему расходу на петлю для выбранной категории.</small>
+            </label>
+          </fieldset>
+
+          <fieldset class="subgroup">
+            <legend>Пряжа</legend>
+            <div class="row-2">
+              <label class="field">
+                <span>Длина в мотке, м</span>
+                <input type="number" id="gm-skein-m" data-testid="input-garment-skein-meters" placeholder="240" min="0" step="any" />
+              </label>
+              <label class="field">
+                <span>Вес мотка, г</span>
+                <input type="number" id="gm-skein-g" data-testid="input-garment-skein-grams" placeholder="100" min="0" step="any" />
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset class="subgroup">
+            <legend>Поправки</legend>
+            <div class="row-2">
+              <label class="field">
+                <span>Тип узора</span>
+                <select id="gm-pattern" data-testid="select-garment-pattern">
+                  <option value="1">Гладкое полотно (×1.00)</option>
+                  <option value="1.15">Резинка (×1.15)</option>
+                  <option value="1.25">Рельеф / косы (×1.25)</option>
+                  <option value="1.4">Объёмные косы / араны (×1.40)</option>
+                  <option value="0.9">Ажур (×0.90)</option>
+                  <option value="1.2">Жаккард в 2 нити (×1.20)</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Запас, %</span>
+                <input type="number" id="gm-spare" data-testid="input-garment-spare" value="15" min="0" max="50" step="1" />
+              </label>
+            </div>
+          </fieldset>
+
+          <button class="btn primary" id="gm-calc" data-testid="button-garment-calc">Рассчитать</button>
+          <button class="btn ghost" id="gm-reset" data-testid="button-garment-reset" type="button">Сбросить</button>
+        </div>
+      </div>
+
+      <div class="card card-result" id="gm-result" aria-live="polite">
+        <div class="empty">
+          <svg viewBox="0 0 64 64" width="56" height="56" aria-hidden="true"><path d="M10 22h44v28a6 6 0 0 1-6 6H16a6 6 0 0 1-6-6V22z M22 22V14a10 10 0 0 1 20 0v8" fill="none" stroke="currentColor" stroke-width="2" opacity=".45"/></svg>
+          <p>Выберите тип изделия и плотность образца — рассчитаем метры, граммы и мотки.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB: Простые формы -->
+  <section class="panel" id="panel-shapes" role="tabpanel">
+    <div class="grid grid-2">
+      <div class="card card-form">
+        <header class="card-head">
+          <h2>Расчёт по простым формам</h2>
+          <p>Для пледа, шарфа, салфетки, подушки — площадь × расход на см² × поправки.</p>
+        </header>
+        <div class="form">
+          <label class="field">
+            <span>Форма</span>
+            <select id="sh-form" data-testid="select-shape-form">
+              <option value="square">Квадрат</option>
+              <option value="rect">Прямоугольник</option>
+            </select>
+          </label>
+
+          <div class="row-2">
+            <label class="field">
+              <span>Сторона A, см</span>
+              <input type="number" id="sh-a" data-testid="input-shape-a" placeholder="50" min="0" step="any" />
+            </label>
+            <label class="field" id="sh-b-wrap">
+              <span>Сторона B, см</span>
+              <input type="number" id="sh-b" data-testid="input-shape-b" placeholder="120" min="0" step="any" />
+            </label>
+          </div>
+
+          <fieldset class="subgroup">
+            <legend>Плотность вязания по образцу 10×10 см</legend>
+            <div class="row-2">
+              <label class="field">
+                <span>Петель</span>
+                <input type="number" id="sh-st" data-testid="input-shape-stitches" placeholder="22" min="0" step="any" />
+              </label>
+              <label class="field">
+                <span>Рядов</span>
+                <input type="number" id="sh-rows" data-testid="input-shape-rows" placeholder="28" min="0" step="any" />
+              </label>
+            </div>
+            <label class="field">
+              <span>Расход на образец 10×10 см, м (по желанию)</span>
+              <input type="number" id="sh-sample-m" data-testid="input-shape-sample-meters" placeholder="например, 18" min="0" step="any" />
+            </label>
+          </fieldset>
+
+          <fieldset class="subgroup">
+            <legend>Пряжа</legend>
+            <div class="row-2">
+              <label class="field">
+                <span>Длина в мотке, м</span>
+                <input type="number" id="sh-skein-m" data-testid="input-shape-skein-meters" placeholder="240" min="0" step="any" />
+              </label>
+              <label class="field">
+                <span>Вес мотка, г</span>
+                <input type="number" id="sh-skein-g" data-testid="input-shape-skein-grams" placeholder="100" min="0" step="any" />
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset class="subgroup">
+            <legend>Поправки</legend>
+            <div class="row-2">
+              <label class="field">
+                <span>Узор / рельеф</span>
+                <select id="sh-pattern" data-testid="select-shape-pattern">
+                  <option value="1">Гладкое полотно (×1.00)</option>
+                  <option value="1.15">Резинка (×1.15)</option>
+                  <option value="1.25">Рельеф / косы (×1.25)</option>
+                  <option value="1.4">Араны (×1.40)</option>
+                  <option value="0.9">Ажур (×0.90)</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Запас, %</span>
+                <input type="number" id="sh-spare" data-testid="input-shape-spare" value="15" min="0" max="50" step="1" />
+              </label>
+            </div>
+            <label class="field">
+              <span>Объём / двойной слой</span>
+              <select id="sh-volume" data-testid="select-shape-volume">
+                <option value="1">Плоское изделие (×1.00)</option>
+                <option value="2">В два слоя / подушка (×2.00)</option>
+                <option value="1.5">С бахромой / каймой (×1.50)</option>
+              </select>
+            </label>
+          </fieldset>
+
+          <button class="btn primary" id="sh-calc" data-testid="button-shape-calc">Рассчитать</button>
+        </div>
+      </div>
+
+      <div class="card card-result" id="sh-result" aria-live="polite">
+        <div class="empty">
+          <svg viewBox="0 0 64 64" width="56" height="56" aria-hidden="true"><rect x="10" y="14" width="44" height="36" rx="4" fill="none" stroke="currentColor" stroke-width="2" opacity=".45"/><path d="M10 24h44M10 34h44M10 44h44" stroke="currentColor" stroke-width="1" opacity=".25"/></svg>
+          <p>Укажите размеры и плотность — получите площадь, метры и мотки.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB: Сравнить пряжи -->
+  <section class="panel" id="panel-compare" role="tabpanel">
+    <div class="card card-form wide">
+      <header class="card-head">
+        <h2>Сравнение двух пряж</h2>
+        <p>Что выгоднее по метражу и по цене за 100 м.</p>
+      </header>
+      <div class="compare-grid">
+        <div class="compare-col">
+          <h3>Пряжа A</h3>
+          <label class="field"><span>Название (по желанию)</span><input type="text" id="cmp-a-name" data-testid="input-compare-a-name" placeholder="например, мериносовая 250/100"></label>
+          <div class="row-2">
+            <label class="field"><span>Длина, м</span><input type="number" id="cmp-a-m" data-testid="input-compare-a-meters" min="0" step="any" /></label>
+            <label class="field"><span>Вес, г</span><input type="number" id="cmp-a-g" data-testid="input-compare-a-grams" min="0" step="any" /></label>
+          </div>
+          <div class="row-2">
+            <label class="field"><span>Цена за моток, ₽</span><input type="number" id="cmp-a-p" data-testid="input-compare-a-price" min="0" step="any" /></label>
+            <label class="field"><span>Состав</span><input type="text" id="cmp-a-c" data-testid="input-compare-a-comp" placeholder="100% шерсть"></label>
+          </div>
+        </div>
+        <div class="compare-col">
+          <h3>Пряжа B</h3>
+          <label class="field"><span>Название (по желанию)</span><input type="text" id="cmp-b-name" data-testid="input-compare-b-name" placeholder="например, хлопок 150/50"></label>
+          <div class="row-2">
+            <label class="field"><span>Длина, м</span><input type="number" id="cmp-b-m" data-testid="input-compare-b-meters" min="0" step="any" /></label>
+            <label class="field"><span>Вес, г</span><input type="number" id="cmp-b-g" data-testid="input-compare-b-grams" min="0" step="any" /></label>
+          </div>
+          <div class="row-2">
+            <label class="field"><span>Цена за моток, ₽</span><input type="number" id="cmp-b-p" data-testid="input-compare-b-price" min="0" step="any" /></label>
+            <label class="field"><span>Состав</span><input type="text" id="cmp-b-c" data-testid="input-compare-b-comp" placeholder="50% хлопок, 50% акрил"></label>
+          </div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn primary" id="cmp-calc" data-testid="button-compare-calc">Сравнить</button>
+      </div>
+      <div id="cmp-result" class="cmp-result" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- TAB: Конвертер -->
+  <section class="panel" id="panel-convert" role="tabpanel">
+    <div class="grid grid-2">
+      <div class="card card-form">
+        <header class="card-head">
+          <h2>Длина и вес</h2>
+          <p>Метры ↔ ярды, граммы ↔ унции, мотки ↔ метры.</p>
+        </header>
+        <div class="form">
+          <div class="row-2">
+            <label class="field"><span>Метры</span><input type="number" id="cv-m" data-testid="input-convert-meters" step="any" min="0" /></label>
+            <label class="field"><span>Ярды</span><input type="number" id="cv-y" data-testid="input-convert-yards" step="any" min="0" /></label>
+          </div>
+          <div class="row-2">
+            <label class="field"><span>Граммы</span><input type="number" id="cv-g" data-testid="input-convert-grams" step="any" min="0" /></label>
+            <label class="field"><span>Унции</span><input type="number" id="cv-oz" data-testid="input-convert-ounces" step="any" min="0" /></label>
+          </div>
+        </div>
+      </div>
+
+      <div class="card card-form">
+        <header class="card-head">
+          <h2>Метры ↔ мотки</h2>
+          <p>Сколько мотков понадобится, если известно общее количество метров.</p>
+        </header>
+        <div class="form">
+          <div class="row-2">
+            <label class="field"><span>Длина в мотке, м</span><input type="number" id="cv-skein-m" data-testid="input-convert-skein-meters" step="any" min="0" placeholder="240" /></label>
+            <label class="field"><span>Всего метров</span><input type="number" id="cv-total-m" data-testid="input-convert-total-meters" step="any" min="0" placeholder="1200" /></label>
+          </div>
+          <div class="result-row">
+            <span class="result-label">Мотков (с округлением вверх):</span>
+            <strong class="result-value" id="cv-skeins" data-testid="text-convert-skeins">—</strong>
+          </div>
+          <div class="result-row">
+            <span class="result-label">Точно мотков:</span>
+            <strong class="result-value" id="cv-skeins-exact" data-testid="text-convert-skeins-exact">—</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card card-form">
+      <header class="card-head">
+        <h2>Текс ↔ номер метрический (Nm)</h2>
+        <p>Профессиональные единицы тонины нитей.</p>
+      </header>
+      <div class="form">
+        <div class="row-2">
+          <label class="field"><span>Текс (г/1000 м)</span><input type="number" id="cv-tex" data-testid="input-convert-tex" step="any" min="0" /></label>
+          <label class="field"><span>Nm (м/г)</span><input type="number" id="cv-nm" data-testid="input-convert-nm" step="any" min="0" /></label>
+        </div>
+        <p class="muted">Связь: <code>Nm = 1000 / Текс</code>. Чем больше Nm — тем тоньше нить.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB: Формулы и советы -->
+  <section class="panel" id="panel-help" role="tabpanel">
+    <div class="card prose">
+      <h2>Формулы, которые мы используем</h2>
+
+      <h3>Толщина пряжи</h3>
+      <p>Базовая нормализация — приведение к 100 граммам:</p>
+      <pre class="formula">M = (длина_мотка / вес_мотка) × 100   [м/100 г]</pre>
+      <p>Оценка WPI (wraps per inch — число обвитий нити на дюйм линейки) по эмпирической формуле:</p>
+      <pre class="formula">WPI ≈ 0.8 × √M   (эмпирическая формула, калибрована по CYC)</pre>
+      <p>Текс рассчитывается так: <code>Текс = вес_мотка / длина_мотка × 1000</code>, метрический номер — <code>Nm = 1000 / Текс</code>.</p>
+
+      <h3>Категории пряжи (CYC)</h3>
+      <p>Метраж на 100 г сопоставляется с категориями 0–7 — от «нити-паутинки» до «джамбо». Для каждой категории зафиксированы типичные размеры крючка и спиц — см. таблицу во вкладке «Толщина пряжи».</p>
+
+      <h3>Расчёт изделия</h3>
+      <pre class="formula">петли_всего = (ширина_см / 10) × петель_образца
+ряды_всего  = (длина_см  / 10) × рядов_образца
+длина_нити  = площадь_см² × расход_на_см²
+расход_на_см² = расход_на_образец / 100   (м/см²)
+вес_грамм   = длина_нити × (вес_мотка / длина_мотка)
+мотков      = ⌈вес_грамм / вес_мотка⌉</pre>
+      <p>Если расход на образец 10×10 см неизвестен, мы используем средние значения для категории пряжи (от ~0.10 до 0.40 м на см² в зависимости от толщины). Это <strong>оценка</strong> — лучше связать собственный образец и измерить расход точно.</p>
+
+      <h3>Поправки на узор</h3>
+      <ul>
+        <li>Гладкое полотно — коэффициент 1.00</li>
+        <li>Резинка — 1.15 (нить сжимается, расход растёт)</li>
+        <li>Косы и рельеф — 1.25</li>
+        <li>Объёмные араны — 1.40</li>
+        <li>Ажур — 0.90 (пряжи нужно меньше)</li>
+        <li>Жаккард в две нити — 1.20</li>
+      </ul>
+
+      <h3>Запас на швы, ошибки и повтор партии</h3>
+      <p>Рекомендуем закладывать 10–20% запаса. Для пряжи редких партий — 20–25%, чтобы не докупать другой партией с возможным расхождением оттенка.</p>
+
+      <h3>Простые формы</h3>
+      <pre class="formula">площадь = A × B            (см²)
+длина_нити = площадь × расход_на_см² × коэф_узора × коэф_объёма × (1 + запас/100)</pre>
+
+      <h3>Важные оговорки</h3>
+      <ul>
+        <li>Все расчёты — оценки. Реальный расход зависит от натяжения, фибры (шерсть/хлопок/акрил), сезонности и индивидуальной техники.</li>
+        <li>Образец 10×10 см необходим перед изделием — постирайте и просушите его так же, как планируете готовое изделие.</li>
+        <li>Для крупных изделий (плед, кардиган) лучше заложить +20% и купить запасной моток.</li>
+      </ul>
+
+      <h3>Подсказки по выбору крючка</h3>
+      <ul>
+        <li><strong>Плотное полотно</strong> (амигуруми, сумки, корзинки): крючок на 0.5–1 мм меньше рекомендованного.</li>
+        <li><strong>Сбалансированное</strong> (одежда, аксессуары): рекомендованный размер.</li>
+        <li><strong>Воздушное</strong> (шали, ажур): на 0.5–1 мм больше.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <p>Сделано с заботой о вязальщицах · Все формулы открыты во вкладке «Формулы и советы».</p>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+<script data-pplx-inline-edit>
+(function () {
+  if (window === window.top) return;
+
+  const allowedParentOrigins = ["https://www.perplexity.ai","https://perplexity.ai","https://testing.perplexity.ai","https://staging.perplexity.ai","https://*.preview.i.perplexity.ai","http://localhost:3000","http://127.0.0.1:3000","http://localhost:5173","http://127.0.0.1:5173"];
+  const MAX_FONT_BYTES = 500 * 1024;
+  const MAX_TOTAL_FONT_BYTES = 2 * 1024 * 1024;
+  let scrollForwarding = false;
+  let scrollRaf = 0;
+  let trustedTopOrigin = null;
+
+  // Allow entries like "https://*.preview.i.perplexity.ai" — the wildcard
+  // matches a single DNS label (no dots), so "https://*.foo" cannot stretch
+  // across multiple labels.
+  function matchesAllowedOrigin(origin) {
+    if (!origin) return false;
+    for (const entry of allowedParentOrigins) {
+      if (!entry.includes("*")) {
+        if (entry === origin) return true;
+        continue;
+      }
+      const pattern = new RegExp(
+        "^" +
+          entry.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, "[^.]+") +
+          "$",
+      );
+      if (pattern.test(origin)) return true;
+    }
+    return false;
+  }
+
+  // Trust decision: when the sender is same-origin-visible (event.origin is a
+  // real origin like https://www.perplexity.ai) we trust event.origin directly.
+  // When event.origin is "null" (opaque broker srcdoc), we fall back to the
+  // broker's stamped `parentOrigin` to identify the top window. The fallback
+  // is claim-only — we rely on the browser's native `targetOrigin` enforcement
+  // on the response path (see postToTrustedTop) to ensure replies can't be
+  // delivered to anyone but the actual top window of that claimed origin.
+  function getTrustedParentOrigin(event) {
+    const forwardedParentOrigin =
+      typeof event.data.parentOrigin === "string" ? event.data.parentOrigin : null;
+    const parentOrigin = event.origin === "null" ? forwardedParentOrigin : event.origin;
+    return matchesAllowedOrigin(parentOrigin) ? parentOrigin : null;
+  }
+
+  // All responses go to window.top with targetOrigin = the allowlisted origin.
+  // An attacker that iframes us inside their own null-origin broker can claim
+  // any parentOrigin they like, but the browser will drop the reply whenever
+  // the real top's origin doesn't match — so the screenshot never leaves.
+  function postToTrustedTop(message) {
+    if (!trustedTopOrigin) return;
+    try {
+      window.top.postMessage(message, trustedTopOrigin);
+    } catch (_error) {}
+  }
+
+  function inlineAll(original, clone) {
+    if (original.nodeType !== 1 || clone.nodeType !== 1) return;
+
+    try {
+      const computedStyle = getComputedStyle(original);
+      // cssText on a computed style is the serialized declaration in modern
+      // Chromium/Safari — a single read beats enumerating ~400 longhand
+      // properties. Firefox returns "" here, so we fall back on empty.
+      const serialized = computedStyle.cssText;
+      if (serialized) {
+        clone.style.cssText = serialized;
+      } else {
+        const parts = new Array(computedStyle.length);
+        for (let index = 0; index < computedStyle.length; index += 1) {
+          const property = computedStyle[index];
+          parts[index] = `${property}:${computedStyle.getPropertyValue(property)};`;
+        }
+        clone.style.cssText = parts.join("");
+      }
+    } catch (_error) {}
+
+    const originalChildren = original.children;
+    const clonedChildren = clone.children;
+    for (
+      let index = 0;
+      index < originalChildren.length && index < clonedChildren.length;
+      index += 1
+    ) {
+      inlineAll(originalChildren[index], clonedChildren[index]);
+    }
+  }
+
+  function extractFontUrl(srcValue) {
+    const matches = [
+      ...srcValue.matchAll(
+        /url\(["']?([^"')]+)["']?\)(?:\s*format\(["']?([^"')]+)["']?\))?/gi,
+      ),
+    ];
+    if (matches.length === 0) return null;
+    const woff2 = matches.find((m) => m[2] && m[2].toLowerCase().includes("woff2"));
+    if (woff2) return woff2[1];
+    const woff = matches.find((m) => m[2] && m[2].toLowerCase().includes("woff"));
+    if (woff) return woff[1];
+    return matches[0][1];
+  }
+
+  // Cache resolved font URL -> data URI across captures. Fonts on a page
+  // essentially never change, and a batch run emits multiple captures back to
+  // back — without this we'd refetch + re-base64 every time.
+  const fontDataUriCache = new Map();
+  const SRC_DECLARATION_RE = /src\s*:\s*[^;}]+/i;
+
+  async function fetchAsDataUri(url) {
+    if (fontDataUriCache.has(url)) return fontDataUriCache.get(url);
+    let dataUri = null;
+    try {
+      const response = await fetch(url, { mode: "cors", credentials: "omit" });
+      if (response.ok) {
+        const blob = await response.blob();
+        if (blob.size <= MAX_FONT_BYTES) {
+          dataUri = await new Promise((resolve) => {
+            const reader = new FileReader();
+            reader.onloadend = () =>
+              resolve(typeof reader.result === "string" ? reader.result : null);
+            reader.onerror = () => resolve(null);
+            reader.readAsDataURL(blob);
+          });
+        }
+      }
+    } catch (_error) {
+      dataUri = null;
+    }
+    fontDataUriCache.set(url, dataUri);
+    return dataUri;
+  }
+
+  function collectFontFaceRuleTexts() {
+    const rules = [];
+    for (const sheet of document.styleSheets) {
+      let cssRules;
+      try {
+        cssRules = sheet.cssRules;
+      } catch (_error) {
+        continue;
+      }
+      if (!cssRules) continue;
+      for (const rule of cssRules) {
+        const cssText = rule.cssText || "";
+        if (cssText.startsWith("@font-face")) rules.push(cssText);
+      }
+    }
+    return rules;
+  }
+
+  async function buildInlinedFontCss() {
+    const ruleTexts = collectFontFaceRuleTexts();
+    if (ruleTexts.length === 0) return null;
+
+    const resolved = ruleTexts.map((cssText) => {
+      if (!SRC_DECLARATION_RE.test(cssText)) return null;
+      const srcMatch = cssText.match(/src\s*:\s*([^;}]+)[;}]/i);
+      if (!srcMatch) return null;
+      const url = extractFontUrl(srcMatch[1]);
+      if (!url) return null;
+      try {
+        return { cssText, url: new URL(url, document.baseURI).href };
+      } catch (_error) {
+        return null;
+      }
+    });
+
+    const dataUris = await Promise.all(
+      resolved.map((entry) => (entry ? fetchAsDataUri(entry.url) : Promise.resolve(null))),
+    );
+
+    const inlined = [];
+    let totalBytes = 0;
+    for (let index = 0; index < resolved.length; index += 1) {
+      const entry = resolved[index];
+      const dataUri = dataUris[index];
+      if (!entry || !dataUri) continue;
+      const approxBytes = dataUri.length * 0.75;
+      if (totalBytes + approxBytes > MAX_TOTAL_FONT_BYTES) break;
+      totalBytes += approxBytes;
+      inlined.push(entry.cssText.replace(SRC_DECLARATION_RE, `src: url("${dataUri}")`));
+    }
+    return inlined.length > 0 ? inlined.join("\n") : null;
+  }
+
+  function stripExternal(clone) {
+    const images = clone.querySelectorAll("img");
+    for (let index = 0; index < images.length; index += 1) {
+      const src = images[index].getAttribute("src");
+      if (src && !src.startsWith("data:")) images[index].removeAttribute("src");
+    }
+
+    const elements = clone.querySelectorAll("*");
+    for (let index = 0; index < elements.length; index += 1) {
+      const style = elements[index].style.cssText;
+      if (style && style.includes("url(")) {
+        elements[index].style.cssText = style.replace(
+          /url\(["']?(?!data:)[^)"']*["']?\)/gi,
+          "none",
+        );
+      }
+    }
+  }
+
+  function emitScroll() {
+    scrollRaf = 0;
+    if (!scrollForwarding) return;
+    postToTrustedTop({
+      type: "INLINE_EDIT_SCROLL",
+      scrollX: window.scrollX,
+      scrollY: window.scrollY,
+    });
+  }
+
+  window.addEventListener(
+    "scroll",
+    function () {
+      if (!scrollForwarding || scrollRaf) return;
+      scrollRaf = requestAnimationFrame(emitScroll);
+    },
+    { passive: true, capture: true },
+  );
+
+  async function handleCaptureRequest(event) {
+    const requestId = event.data.requestId;
+    const scrollX = window.scrollX;
+    const scrollY = window.scrollY;
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+
+    function postResult(dataUrl) {
+      postToTrustedTop({
+        type: "INLINE_EDIT_SCREENSHOT_RESULT",
+        requestId,
+        dataUrl,
+        scrollX,
+        scrollY,
+      });
+    }
+
+    try {
+      // Wait for any pending web fonts to resolve so both inline metrics and
+      // the @font-face inlining below see the same loaded faces.
+      if (document.fonts && document.fonts.ready) {
+        try {
+          await document.fonts.ready;
+        } catch (_error) {}
+      }
+
+      const clone = document.documentElement.cloneNode(true);
+      inlineAll(document.documentElement, clone);
+
+      const removedNodes = clone.querySelectorAll("script,link[rel=\"stylesheet\"],style");
+      for (let index = 0; index < removedNodes.length; index += 1) {
+        removedNodes[index].remove();
+      }
+
+      stripExternal(clone);
+
+      // Re-embed web fonts as data-URI @font-face rules so the SVG rasterizer
+      // can resolve them — external font URLs aren't fetched during
+      // foreignObject rendering, which would otherwise force a fallback face
+      // and change text metrics.
+      const inlinedFontCss = await buildInlinedFontCss();
+      if (inlinedFontCss) {
+        const styleEl = document.createElement("style");
+        styleEl.textContent = inlinedFontCss;
+        const head = clone.querySelector("head");
+        if (head) head.appendChild(styleEl);
+        else clone.insertBefore(styleEl, clone.firstChild);
+      }
+
+      const html = new XMLSerializer().serializeToString(clone);
+      const svg =
+        `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">` +
+        '<foreignObject width="100%" height="100%">' +
+        `<div xmlns="http://www.w3.org/1999/xhtml" style="width:${width}px;height:${height}px;overflow:hidden">` +
+        `<div style="position:relative;left:-${scrollX}px;top:-${scrollY}px">` +
+        html +
+        "</div></div></foreignObject></svg>";
+      const svgUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+      const image = new Image();
+      image.onload = function () {
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        canvas.getContext("2d").drawImage(image, 0, 0);
+        postResult(canvas.toDataURL("image/png"));
+      };
+      image.onerror = function () {
+        postResult(null);
+      };
+      image.src = svgUrl;
+    } catch (_error) {
+      postResult(null);
+    }
+  }
+
+  window.addEventListener("message", function (event) {
+    if (!event.data) return;
+    // Only accept messages from the direct parent frame. Blocks sibling /
+    // unrelated-window postMessage senders that could otherwise reach us.
+    if (event.source !== window.parent) return;
+
+    const trustedParentOrigin = getTrustedParentOrigin(event);
+    if (!trustedParentOrigin) return;
+    trustedTopOrigin = trustedParentOrigin;
+
+    if (event.data.type === "INLINE_EDIT_SCROLL_START") {
+      scrollForwarding = true;
+      emitScroll();
+      return;
+    }
+
+    if (event.data.type === "INLINE_EDIT_SCROLL_STOP") {
+      scrollForwarding = false;
+      if (scrollRaf) cancelAnimationFrame(scrollRaf);
+      scrollRaf = 0;
+      return;
+    }
+
+    if (event.data.type !== "INLINE_EDIT_CAPTURE_REQUEST") return;
+
+    handleCaptureRequest(event);
+  });
+})();
+
+
+</script></body>
+</html>
